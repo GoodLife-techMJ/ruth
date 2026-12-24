@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>路得記：你往哪裡去</title>
+<meta name="description" content="走進路得記的像素體驗遊戲。化身旅人，陪路得和拿俄米從摩押地走回伯利恆，在大麥田裡拾穗，和合本經文隨著畫面逐句亮起。">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="路得記：你往哪裡去">
+<meta property="og:description" content="走進路得記的像素體驗遊戲。化身旅人，陪路得和拿俄米從摩押地走回伯利恆，在大麥田裡拾穗，和合本經文隨著畫面逐句亮起。">
+<meta property="og:url" content="https://goodlife-techmj.github.io/ruth/">
+<meta property="og:image" content="https://goodlife-techmj.github.io/ruth/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+@font-face{font-family:Cubic;src:url(fonts/cubic.woff2?v=5ca53254) format('woff2');font-display:swap}
+@font-face{font-family:Ming;src:url(fonts/ming.woff2?v=22b1f4b4) format('woff2');font-display:swap}
+:root{color-scheme:dark;--ink:#0b1026;--paper:#fbf1d8;--gold:#ffcf7a;--px:Cubic,"PingFang TC","Microsoft JhengHei",sans-serif;--serif:Ming,"Songti TC","Noto Serif TC",PMingLiU,serif;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0;background:#04060f;color:var(--paper);font:16px/1.6 var(--px);overflow:hidden;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;opacity:0;transition:opacity 1.2s}.ready #c{opacity:1}
+button{font:inherit;color:var(--paper);background:rgba(11,16,38,.72);border:2px solid rgba(255,207,122,.55);min-height:44px;padding:6px 16px;cursor:pointer;border-radius:0;box-shadow:0 0 0 2px rgba(4,6,15,.55)}button:hover{border-color:var(--gold)}button:focus-visible{outline:3px solid #fff;outline-offset:3px}button:disabled{opacity:.5;cursor:default}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-mode="cover">
+<canvas id="c" aria-label="遊戲畫面"></canvas>
+<style>
+/* 開場與章節頁：--ln 線、--tx 字、--bt 章節按鈕、--sh 底部壓暗、--go 主要按鈕 */
+body{--tx:#fdf3da;--ln:rgba(255,214,110,.5);--bt:rgba(12,12,30,.86);--btx:#fff0cc;--sh:rgba(4,4,12,.84);--go:#ffd45c;--gox:#241505}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#cover,#home{position:fixed;inset:0;color:var(--tx)}
+#cover{display:grid;align-content:end;justify-items:center;gap:6px;text-align:center;padding:calc(22px + var(--t)) 22px calc(max(14px,3.4vh) + var(--b));cursor:pointer;background:linear-gradient(transparent 62%,var(--sh))}
+#cover blockquote{margin:0;font:700 clamp(20px,5.2vw,25px)/1.6 var(--serif);max-width:17em;text-wrap:balance;text-shadow:0 0 4px #04060f,0 1px 3px #04060f,0 0 14px #04060f}#cover blockquote span{display:inline-block}#cover cite{font:400 15px/1.4 var(--px);opacity:.86;text-shadow:0 0 4px #04060f}
+#go{margin-top:8px;background:none;border:0;box-shadow:none;color:inherit;font-size:19px;padding:8px 22px;text-shadow:0 0 4px #04060f,0 0 12px #04060f}#go::before,#go::after{content:"";display:inline-block;width:8px;height:8px;margin:0 .8em .12em;background:var(--go);rotate:45deg}@media(prefers-reduced-motion:no-preference){.ready #cover>*{animation:show .9s 2.4s both}.ready #cover>#go{animation:show .9s calc(2.4s + .5s) both,breathe 2.8s calc(2.4s + 1.6s) ease-in-out infinite}}@keyframes show{from{opacity:0}}@keyframes breathe{50%{opacity:.62}}
+#wait{margin:0;font-size:16px;max-width:26em;text-wrap:balance}.ready #wait,body:not(.ready) #go{display:none}
+#home{display:grid;align-content:end;justify-items:center;gap:12px;text-align:center;padding:calc(20px + var(--t)) 16px calc(max(18px,3vh) + var(--b));pointer-events:none;background:linear-gradient(transparent 40%,rgba(4,4,12,.5) 60%,var(--sh))}#home>*{pointer-events:auto;opacity:0;animation:rise .7s .35s forwards}#home>*:nth-child(n+3){animation-delay:.55s}@keyframes rise{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}@media(prefers-reduced-motion:reduce){#home>*{opacity:1}}
+#home p span{display:inline-block}#home p{margin:0;font-size:17px;line-height:1.5;text-shadow:0 0 4px #04060f,0 0 12px #04060f}
+#home div{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}#next{background:var(--gold);color:#2a1605;border-color:#fff0c4;font-size:19px;padding:8px 20px}
+#home #resume{background:var(--go);color:var(--gox);border-color:transparent;font-size:19px;padding:8px 24px}
+#home #chs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(100%,430px);grid-auto-rows:max-content;max-height:44vh;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}#chmore{font-size:15px;line-height:1.2;margin:-4px 0 -2px}#home #chs{mask-image:linear-gradient(rgba(0,0,0,var(--a,1)),#000 26px,#000 calc(100% - 26px),rgba(0,0,0,var(--z,1)))}
+#chs button{background:var(--bt);color:var(--btx);border:2px solid var(--ln);box-shadow:none;display:flex;flex-wrap:wrap;align-items:baseline;align-content:center;gap:0 8px;text-align:left;min-height:50px;padding:5px 9px;line-height:1.25}#chs button:hover{border-color:var(--go)}#chs span{white-space:nowrap}#chs span:first-child{font-size:13px;opacity:.8}#chs span:last-child{font-size:18px}
+#home .foot button,#home .foot a{background:rgba(4,8,20,.5);border:2px solid var(--ln);color:var(--tx);box-shadow:none;font-size:16px;min-height:44px;padding:6px 14px;text-decoration:none;display:inline-flex;align-items:center}#home .foot a:hover{border-color:var(--go)}#home .foot a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+/* 章節按鈕左邊的顏色：火把、橄欖、磐石、葡萄、蜂蜜、約旦河、紅土 */
+#chs button{border-width:0 0 0 7px}#chs button:nth-child(7n+1){border-color:#e8c25a}#chs button:nth-child(7n+2){border-color:#8cb45c}#chs button:nth-child(7n+3){border-color:#b4bac4}#chs button:nth-child(7n+4){border-color:#8450a8}#chs button:nth-child(7n+5){border-color:#ff9c4c}#chs button:nth-child(7n+6){border-color:#58b4c8}#chs button:nth-child(7n){border-color:#c86a48}
+@media(orientation:landscape){#home{justify-content:end;justify-items:stretch;align-content:center;grid-template-columns:min(46vw,560px);padding:calc(14px + var(--t)) calc(4vw + env(safe-area-inset-right,0px)) calc(14px + var(--b)) 0;background:linear-gradient(90deg,transparent 34%,var(--sh) 60%)}#home #chs{width:100%;max-height:min(56vh,420px)}#home .foot,#home>div:not(#chs){justify-content:flex-start}#home p,#home small{text-align:left}
+#cover{padding-top:calc(14px + var(--t));padding-bottom:calc(16px + var(--b));gap:2px 14px;grid-template-columns:auto auto;justify-content:center;align-items:baseline}#cover #go,#cover #wait{grid-column:1/-1}#cover blockquote{max-width:none}#go{margin-top:4px}}
+@media(orientation:landscape) and (max-height:480px){#cover blockquote{font-size:20px}#home{gap:7px}#home p{display:none}#chs button{min-height:44px}#home #chs{max-height:52vh}}
+#book #tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;overscroll-behavior:contain;min-width:0;max-width:100%}#book #tabs button{flex:none}
+body:not([data-mode=home]) #home,body:not([data-mode=cover]) #cover{display:none}
+</style>
+<section id="cover"><h1 class="sr">路得記</h1><blockquote id="coverline"></blockquote><cite id="coverref"></cite><p id="wait" role="status">正在打開……</p><button id="go">點一下開始</button></section>
+<main id="home">
+  <p><span>拖曳畫面，</span><span>或按方向鍵行走。</span></p>
+  <div><button id="resume" hidden></button></div>
+  <div id="chs"></div>
+<small id="chmore" hidden></small>
+  <div class="foot"><button id="back">回到封面</button><button id="open2">經卷與設定</button></div>
+</main>
+<style>
+#hud{position:fixed;inset:calc(10px + var(--t)) 14px auto;display:flex;align-items:center;gap:12px;pointer-events:none;text-shadow:0 2px 0 #04060f,0 0 8px rgba(4,6,15,.8)}#hud button{pointer-events:auto;margin-left:auto;font-size:15px}
+#now{display:flex;align-items:center;gap:12px;background:rgba(11,16,38,.72);padding:6px 14px 6px 12px}#where{font-size:18px}#dots{display:flex;gap:7px}#dots i{width:9px;height:9px;background:rgba(11,16,38,.6);box-shadow:0 0 0 2px rgba(251,241,216,.55)}#dots .done{background:#fbf1d8}#dots .now{background:var(--gold);box-shadow:0 0 0 2px #fff,0 0 12px 3px var(--gold)}
+#where,#hud button{white-space:nowrap}#where{flex:none}@media(max-width:380px){#hud{gap:8px}#now{gap:9px;padding-inline:10px}#where{font-size:16px}}@media(max-width:520px){#dots.many{display:grid;grid-template-columns:repeat(6,7px);gap:6px 5px}#dots.many i{width:7px;height:7px}}
+body:not([data-mode=play]) #hud{display:none}
+#verse{position:fixed;inset:auto 0 0;padding:30px max(16px,env(safe-area-inset-right,0px)) calc(10px + var(--b)) max(16px,env(safe-area-inset-left,0px));text-align:center;font:700 clamp(17px,min(5vw,3.6vh),26px)/1.5 var(--serif);color:#fff6e0;background:linear-gradient(transparent,rgba(5,8,22,.62) 44%,rgba(5,8,22,.78));opacity:0;pointer-events:none;transition:opacity .45s;text-shadow:0 0 3px #04060f,0 1px 2px #04060f,0 2px 6px rgba(4,6,15,.8)}
+#verse.on{opacity:1}#verse.out{opacity:0}#ref{display:block;font:400 14px/1.4 var(--px);color:#ffe3a6}#win{height:3em;max-width:36em;margin:auto;overflow:hidden}#roll{position:relative;transition:transform .4s}
+#verse p{display:inline-block;vertical-align:top;margin:0;letter-spacing:.03em;opacity:.38;transition:opacity .5s}#verse .lit{opacity:1}
+@media(orientation:portrait){#verse{font-size:clamp(17px,min(5vw,2.7vh),26px)}}
+#goal{position:fixed;left:50%;top:calc(66px + var(--t));transform:translateX(-50%);max-width:calc(100vw - 32px);width:max-content;background:rgba(11,16,38,.78);border-inline:3px solid var(--gold);padding:8px 18px;text-align:center;opacity:0;transition:opacity .4s;pointer-events:none;text-wrap:balance}#goal.on{opacity:1}
+#age{position:fixed;left:50%;top:calc(126px + var(--t));transform:translateX(-50%);display:flex;align-items:baseline;gap:.35em;opacity:0;transition:opacity .6s;pointer-events:none;color:#fff6da;white-space:nowrap;text-shadow:0 3px 0 #04060f,0 0 4px #04060f,0 0 22px rgba(4,6,15,.8)}#age.on{opacity:1}#age b{font:400 clamp(58px,16vw,92px)/1 var(--px);font-variant-numeric:tabular-nums;min-width:1.6em;text-align:center;color:#ffe2a0}@media(max-height:480px){#age{left:calc(16px + env(safe-area-inset-left,0px));top:calc(62px + var(--t));transform:none;font-size:15px}#age b{font-size:42px}}
+#day{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:6px;opacity:0;pointer-events:none;transition:opacity .9s;text-shadow:0 3px 0 #04060f,0 0 30px rgba(4,6,15,.75)}#day.on{opacity:1}#day b{font:400 clamp(48px,13vw,84px)/1.1 var(--px)}#day span{font-size:24px;color:var(--gold);max-width:92vw;text-align:center;text-wrap:balance}#day small{max-width:min(86vw,24em);margin-top:18px;padding:10px 16px;font-size:17px;line-height:1.6;text-align:center;text-wrap:balance;background:rgba(5,8,22,.8);border-inline:3px solid var(--gold);text-shadow:none}
+#tags{position:fixed;inset:0;pointer-events:none;overflow:hidden}#tags i{position:absolute;left:0;top:0;font-style:normal;background:rgba(11,16,38,.82);border-bottom:3px solid var(--gold);padding:1px 10px;opacity:0;transition:opacity .25s;white-space:nowrap}#tags .on{opacity:1}
+#arrow{position:fixed;width:0;height:0;border:13px solid transparent;opacity:0;pointer-events:none;filter:drop-shadow(0 2px 0 #04060f)}#arrow.on{opacity:1;animation:nudge 1s steps(4) infinite alternate}#arrow.r{right:4px;border-left:18px solid var(--gold)}#arrow.l{left:4px;border-right:18px solid var(--gold)}@keyframes nudge{to{translate:6px 0}}
+#stick{position:fixed;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;border:3px solid rgba(251,241,216,.45);background:rgba(11,16,38,.22);opacity:0;pointer-events:none;transition:opacity .15s}#stick.on{opacity:1}#stick b{position:absolute;inset:29px;border-radius:50%;background:rgba(255,207,122,.85)}
+#fin{position:fixed;inset:0;display:grid;align-content:end;justify-items:center;gap:14px;text-align:center;padding:24px 20px calc(max(24px,6vh) + var(--b));background:linear-gradient(transparent 26%,rgba(4,6,15,.86) 58%);pointer-events:none;text-shadow:0 2px 0 #04060f}#fin button{pointer-events:auto;text-shadow:none}#fin h2{margin:0;font:400 clamp(36px,10vw,52px)/1.15 var(--px)}#fin p{margin:0;max-width:24em;text-wrap:balance}#finline{font:700 22px/1.7 var(--serif)}#fin div{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}#fin small{font-size:14px;color:#c9d2f2}
+</style>
+<div id="hud"><span id="now"><span id="where"></span><span id="dots" aria-hidden="true"></span></span><button id="open">經卷 <span id="count">0／31</span></button></div>
+<div id="tags"></div>
+<div id="verse" aria-live="polite"><cite id="ref">&nbsp;</cite><div id="win"><div id="roll"></div></div></div>
+<div id="day"></div>
+<div id="goal" role="status"><span></span></div>
+<div id="age" aria-hidden="true"><span></span><b></b><span>歲</span></div>
+<div id="arrow"></div>
+<div id="stick"><b></b></div>
+<section id="fin" hidden><h2 id="finh"></h2><p id="finline"></p><div><button id="next"></button><button id="fintext"></button><button id="again">再走一次</button><button id="goHome">回到開頭</button></div><small id="finmore"></small></section>
+<style>
+#book{width:min(680px,calc(100vw - 24px));height:min(860px,calc(100dvh - 24px - var(--t)));max-width:none;max-height:none;margin:auto;padding:0;border:0;border-inline:4px solid #b9803a;background:#fbf1d8;color:#33200f;overflow:hidden}#book[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}#book::backdrop{background:rgba(4,6,15,.66)}
+#book nav{padding:14px 18px;background:#efdcb2;display:grid;gap:10px}#book nav>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#book h2{margin:0;font:400 22px/1.3 var(--px);flex:1}#heard{font-size:14px;color:#7a5430}
+#book button{background:#fbf1d8;color:#33200f;border-color:#b9803a;box-shadow:none;font-size:15px;padding:4px 12px}#book button[aria-pressed=true]{background:#7a3f1c;color:#fff3d6;border-color:#7a3f1c}#book button:focus-visible{outline-color:#33200f}
+#list{overflow-y:auto;padding:4px 18px 28px;overscroll-behavior:contain}#list header{display:flex;align-items:center;gap:12px;margin:22px 0 6px;border-bottom:2px solid #d9b878;padding-bottom:6px}#list h3{margin:0;font:400 20px/1.3 var(--px);flex:1}#list p{margin:0 0 .5em;font:700 18px/1.85 var(--serif)}#list .dim{opacity:.5}#list small{display:block;margin-top:26px;font-size:13px;color:#7a5430}#list sup{font:400 13px/1 var(--px);color:#a04a1c;margin-right:6px}
+</style>
+<dialog id="book" aria-label="經卷與設定">
+  <nav><div><h2 id="bookh"></h2><button id="close">關閉</button></div>
+  <div id="tabs"></div>
+  <div><button data-god="上帝">上帝</button><button data-god="神">神</button><button id="voice"></button><button id="snd"></button><span id="heard"></span></div></nav>
+  <div id="list"></div>
+</dialog>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js?v=421d3269","./js/actors.js":"./js/actors.js?v=c25ccca3","./js/art.js":"./js/art.js?v=65c766d8","./js/atlas.js":"./js/atlas.js?v=3caad8bd","./js/audio.js":"./js/audio.js?v=006c6210","./js/barley.js":"./js/barley.js?v=b7c8cf75","./js/book.js":"./js/book.js?v=551e4a4f","./js/cast.js":"./js/cast.js?v=db5a0846","./js/ch01.js":"./js/ch01.js?v=076f4b6e","./js/ch02.js":"./js/ch02.js?v=b00cc282","./js/ch03.js":"./js/ch03.js?v=cbbcb33d","./js/ch04.js":"./js/ch04.js?v=921d2f5b","./js/chapters.js":"./js/chapters.js?v=2cb1fa73","./js/deeds.js":"./js/deeds.js?v=e13ab43a","./js/engine.js":"./js/engine.js?v=b77c8d0f","./js/glyphs.js":"./js/glyphs.js?v=f23d1e34","./js/harvest.js":"./js/harvest.js?v=c2038d03","./js/hero.js":"./js/hero.js?v=328332d7","./js/homeland.js":"./js/homeland.js?v=6d44d443","./js/house.js":"./js/house.js?v=93e7249c","./js/kit.js":"./js/kit.js?v=f56ca070","./js/land.js":"./js/land.js?v=d9e1cb0a","./js/landmap.js":"./js/landmap.js?v=5ed537a5","./js/main.js":"./js/main.js?v=0a1b1d9f","./js/narrate.js":"./js/narrate.js?v=35764995","./js/opening.js":"./js/opening.js?v=57730037","./js/places.js":"./js/places.js?v=f6a03f6f","./js/scenery.js":"./js/scenery.js?v=a86d6d03","./js/scripture01.js":"./js/scripture01.js?v=cfb3f3fa","./js/scripture02.js":"./js/scripture02.js?v=7f2fd515","./js/scripture03.js":"./js/scripture03.js?v=65f1a2ca","./js/scripture04.js":"./js/scripture04.js?v=e25e8844","./js/skies.js":"./js/skies.js?v=1a3904f9","./js/stagecraft.js":"./js/stagecraft.js?v=046a9cfa","./js/story.js":"./js/story.js?v=5856e5c1","./js/town.js":"./js/town.js?v=9223d73b","./js/troupe.js":"./js/troupe.js?v=35dabf0b","./js/visions.js":"./js/visions.js?v=4ec14ea9","./js/volumes.js":"./js/volumes.js?v=0a9568f0","./js/wares.js":"./js/wares.js?v=433b3bbd","./js/world.js":"./js/world.js?v=0efff163"}}</script>
+<script type="module" src="js/main.js?v=0a1b1d9f" onerror="document.getElementById('wait').textContent='畫面載入失敗，請檢查網路後重新整理。'"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+// 屋裡、城裡、天上的東西：一個名字畫一張像素圖，畫法和 scenery.js 一樣
+import { C, E, P, PLUG, X, paint, rng } from './art.js';
+
+const WOOD = ['#33211f', '#523529', '#775038', '#a0744e'], STONE = ['#4c4844', '#746c62', '#a0968a', '#d0c6b6'], PALE = ['#8c8478', '#b8ae9c', '#e0d6c0', '#fbf5e4'], BRONZE = ['#4c2814', '#80481c', '#b8742c', '#eab45c'], CLAY = ['#5c2a1c', '#8c4428', '#b8683c', '#dc9860'], WHEAT = ['#8a6418', '#bc8c28', '#e4bc48', '#fce890'], FLAME = ['#a8461e', '#e08328', '#ffc44d', '#fff0a8'], HONEY = ['#8c4c08', '#c87c10', '#f0b028', '#ffe880'], PALEWOOD = ['#4c3420', '#70502e', '#98724a', '#c49c6c'];
+const flat = { noInk: 1 };
+
+Object.assign(PLUG, {
+  moon: () => paint(30, 30, [E(15, 15, 13, 13, ['#a8b0cc', '#ccd2e4', '#e8ecf4', '#fffdf4'], { bias: 0.2, noInk: 1 }), E(10, 11, 2.6, 2.2, ['#b0b8d0', '#c0c8dc'], { noInk: 1 }), E(18, 19, 3.2, 2.4, ['#b8c0d6', '#c8cee0'], { noInk: 1 })]),
+  ash: () => paint(16, 9, [E(8, 5.4, 7, 3.4, ['#4c4644', '#7c746e', '#a89c92', '#d0c6bc'])]),
+  hyssop: () => { const random = rng(8), parts = []; for (let i = 0; i < 9; i++) { const x = 9 + (i - 4) * 1.5; parts.push(C(9, 25, x, 5 + random() * 6, 0.7, 0.6, ['#3c5a2c', '#5e8440', '#94b45c'])); parts.push(E(x, 5 + random() * 5, 1.4, 1.8, ['#5c4c8c', '#8c7cc0', '#c4b8ec'], { noInk: 1 })); } parts.push(C(6.6, 21, 11.4, 21, 1, 1, ['#6a4828', '#a07844'])); return paint(18, 27, parts); },
+  bread: () => paint(26, 9, [E(13, 5, 12, 3.6, ['#8a6030', '#c89c58', '#ecd09c', '#fcf0d0']), X([[7, 4], [11, 5], [16, 4], [19, 5], [13, 3]], '#a87844')]),
+  threshstick: () => paint(9, 40, [C(4.5, 39, 4.5, 2, 1.6, 1.3, PALEWOOD)]),
+  basin: () => paint(34, 26, [E(17, 8, 15, 5, BRONZE), E(17, 7, 12, 3.2, ['#2c5c88', '#5494bc', '#a8dce8'], flat), C(17, 12, 17, 20, 3, 2.4, BRONZE), E(17, 22, 9, 3, BRONZE)]),
+  sheaf: () => { const parts = []; for (let i = 0; i < 11; i++) { const lean = (i - 5) * 1.1; parts.push(C(14 + lean * 0.4, 32, 14 + lean, 12, 0.8, 0.7, WHEAT), E(14 + lean * 1.5, 7 + Math.abs(lean) * 0.5, 1.5, 4, WHEAT, { rot: lean * 0.09, bias: 0.1 })); } parts.push(P([[8, 19], [20, 19], [20, 22.6], [8, 22.6]], CLAY)); return paint(28, 34, parts); },
+  threshingfloor: () => { const parts = [E(74, 15, 72, 13, ['#8c6c44', '#ac8a5c', '#ccac78', '#e8cc98'])], random = rng(8); for (let i = 0; i < 46; i++) { const angle = random() * 6.28, reach = Math.sqrt(random()); parts.push(C(74 + Math.cos(angle) * reach * 58, 15 + Math.sin(angle) * reach * 9, 76 + Math.cos(angle) * reach * 58, 14 + Math.sin(angle) * reach * 9, 0.7, 0.6, WHEAT, flat)); } return paint(148, 30, parts); },
+  honeycomb: () => { const parts = [P([[3, 6], [25, 3], [27, 16], [16, 22], [4, 18]], HONEY)]; for (let row = 0; row < 3; row++) for (let i = 0; i < 4; i++) parts.push(E(7 + i * 5.4 + (row % 2) * 2.4, 8 + row * 4.4, 1.9, 1.6, ['#7c4408', '#a8680c', '#d8941c'], flat)); parts.push(C(12, 20, 12, 25, 1.4, 1.8, HONEY)); return paint(30, 28, parts); },
+  oilhorn: () => paint(18, 24, [E(9, 16, 7, 7, CLAY), C(9, 10, 9, 4, 2.2, 2.6, CLAY), E(9, 3, 3.4, 1.4, CLAY, { bias: 0.15 }), P([[4, 14], [14, 14], [14, 17], [4, 17]], HONEY, flat)]),
+  elderbench: () => paint(98, 20, [P([[2, 5], [96, 5], [96, 11], [2, 11]], PALE), P([[6, 11], [16, 11], [16, 19], [6, 19]], STONE), P([[44, 11], [54, 11], [54, 19], [44, 19]], STONE), P([[82, 11], [92, 11], [92, 19], [82, 19]], STONE)]),
+  roofhouse: kind => { const wall = ['#6c4c38', '#947052', '#bc9672', '#e0bc94'], parts = [P([[6, 44], [132, 44], [132, 112], [6, 112]], wall), P([[2, 38], [136, 38], [136, 46], [2, 46]], wall, { bias: 0.14 }), P([[58, 74], [78, 74], [78, 112], [58, 112]], ['#1c1214', '#302022']), P([[55, 71], [81, 71], [81, 75], [55, 75]], WOOD), ...[[20, 62], [100, 62]].map(([x, y]) => P([[x, y], [x + 14, y], [x + 14, y + 13], [x, y + 13]], ['#241818', '#3c2c28'], flat)), ...Array.from({ length: 8 }, (_, i) => E(13 + i * 16, 50, 1.9, 1.9, WOOD)), ...Array.from({ length: 9 }, (_, i) => C(120 - i * 3.6, 110 - i * 7.6, 134 - i * 3.6, 110 - i * 7.6, 1.6, 1.6, wall, { bias: 0.2 }))];
+    if (kind === 'railed') for (let i = 0; i < 15; i++) parts.push(P([[3 + i * 9, 24], [11 + i * 9, 24], [11 + i * 9, 39], [3 + i * 9, 39]], wall, { bias: i % 2 ? 0.06 : -0.02 })), i === 14 && parts.push(P([[1, 21], [137, 21], [137, 25.6], [1, 25.6]], wall, { bias: 0.18 })); return paint(138, 113, parts); },
+  rubblewall: () => { const random = rng(14), wall = ['#6c5440', '#94765a', '#bc9c78', '#dcc09c'], parts = [P([[0, 49], [0, 14], [12, 12], [18, 22], [30, 26], [36, 40], [60, 43], [70, 30], [80, 28], [86, 16], [97, 14], [97, 49]], wall)]; for (let i = 0; i < 18; i++) parts.push(E(24 + random() * 50, 38 + random() * 9, 2 + random() * 3, 1.6 + random() * 2, wall)); return paint(98, 50, parts); },
+  sun: () => paint(36, 36, [...Array.from({ length: 8 }, (_, i) => { const a = i * 0.785, dx = Math.cos(a), dy = Math.sin(a); return C(18 + dx * 11, 18 + dy * 11, 18 + dx * 16, 18 + dy * 16, 1.6, 0.8, FLAME, flat); }), E(18, 18, 9.4, 9.4, ['#e08328', '#ffc44d', '#fff0a8', '#fffdf0'], { bias: 0.16 })]),
+  star: () => paint(18, 18, [P([[9, 0], [11, 7], [18, 9], [11, 11], [9, 18], [7, 11], [0, 9], [7, 7]], ['#e8b83c', '#fff0a4', '#fffdf0'], { ...flat, bias: 0.2 })]),
+});
+
+// ── 地圖上的山 ──
+const MOUNTAINS = {
+  tabor: { ramp: ['#2c4434', '#446640', '#688c50', '#98b468', '#ccd890'], width: 300, height: 134, peaks: [[0.5, 1, 0.5], [0.5, 0.82, 0.36]], seed: 34, trees: 110 },
+};
+PLUG.mountain = name => { const { ramp, width, height, peaks, seed, trees = 0 } = MOUNTAINS[name], random = rng(seed), rough = Array.from({ length: width + 40 }, () => random()), parts = [];
+  const noise = (x, size) => { const at = x / size, i = Math.floor(at), t = at - i; return rough[i % width] * (1 - t) + rough[(i + 1) % width] * t; }, ridgeAt = x => Math.max(...peaks.map(([centre, tall, wide]) => tall * Math.max(0, 1 - Math.pow(Math.abs(x / width - centre) / wide, 1.12)))) * (height - 8) * (0.93 + noise(x, 9) * 0.1) + noise(x, 3) * 3;
+  const canvas = paint(width, height, parts.length ? parts : [E(-9, -9, 1, 1, ramp)]), pen = canvas.getContext('2d');
+  for (let x = 0; x < width; x++) { const top = ridgeAt(x), slope = ridgeAt(Math.min(width - 1, x + 3)) - ridgeAt(Math.max(0, x - 3)); for (let up = 0; up < top; up++) { const depth = top - up, gully = Math.sin(x * 0.21 + depth * 0.16 + noise(x, 7) * 5) * 0.5 + noise(x + (up >> 1), 5) - 0.5; let light = 0.46 + Math.max(-0.2, Math.min(0.24, slope * 0.05)) + gully * 0.24 - depth / height * 0.16 + (((x + up) & 1) ? 0.04 : -0.04); if (depth < 2) light += 0.2; pen.fillStyle = ramp[Math.max(0, Math.min(ramp.length - 1, Math.floor(light * ramp.length)))]; pen.fillRect(x, height - 1 - up, 1, 1); } }
+  for (let i = 0; i < trees; i++) { const x = Math.floor(8 + random() * (width - 16)), top = ridgeAt(x); if (top < 10) continue; const y = height - 2 - Math.floor(random() * top * 0.9), size = 2 + random() * 2.6; for (let j = -3; j <= 3; j++) for (let i2 = -4; i2 <= 4; i2++) if ((i2 / size) ** 2 + (j / size / 0.8) ** 2 < 1) { pen.fillStyle = j < 0 ? '#5c8a44' : i2 > 1 ? '#2c4c2c' : '#3e6a36'; pen.fillRect(x + i2, y + j, 1, 1); } }
+  return canvas; };

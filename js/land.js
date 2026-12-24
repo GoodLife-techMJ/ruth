@@ -1,0 +1,21 @@
+// 那美地：田野、葡萄園、橄欖園、禾場、草場。律法裡說的日子，大多在這些地方過
+import { Actor, Beast, P, R, bg, carry, field, flocks, later, onUpdate, people, plant, play, setMood } from './kit.js';
+import { SKY } from './skies.js';
+
+const ground = (sky, start, options = {}) => field({ ...SKY.harvest, place: 'goodland', ...sky }, { x0: start - 34, w: 112, hill: 1, n: 820, fl: 0.26, cr: 0.06, sun: [0.13, 0.2], ...options });
+// 莊稼：一排排站著的麥子
+export function wheatRows(from, to, { z = -2.6, rows = 3, gap = 1.9, dry = false, scale = 0.74 } = {}) { const stands = []; for (let row = 0; row < rows; row++) for (let x = from + (row % 2) * 0.9; x < to; x += gap) stands.push(new Actor(`wheat:${1 + (stands.length % 3)}${dry ? ':dry' : ''}`, x, z - row * 0.9, { scale, sway: dry ? 0 : 0.06 })); return stands; }
+export const sheaves = positions => positions.map(([x, z, scale = 0.82]) => new Actor('sheaf', x, z, { scale }));
+export function grainField(sky = {}, { start = 0, wheat = [[-10, 40]], mood = 'land', dry = false, ...options } = {}) { ground({ place: 'wheat', ...sky }, start, options); setMood(mood); plant([[start - 11, -7.4, 'fig'], [start + 24, -7.6, 'olive'], [start + 46, -7.4, 'fig']]); return wheat.flatMap(([from, to]) => wheatRows(start + from, start + to, { z: -3.6, dry })); }
+// 收割的人：彎腰、站直，手裡有禾捆
+export function reapers(positions) { return people(positions.map(([x, z], index) => [['reaper', 'father', 'woman', 'youth', 'mother'][index % 5], x, z, ['ochre', 'moss', 'rose', 'sky', 'clay'][index % 5]]), { sp: 1.8 }).map((worker, index) => { let wait = index * 0.6; onUpdate(dt => { if (worker.to || worker.idle) return; wait -= dt; if (wait > 0) return; const stooped = worker.d === 'bow'; worker.face(stooped ? 'side' : 'bow', index % 2 === 1); wait = stooped ? 1 + R() : 1.6 + R() * 1.2; }); return worker; }); }
+export function vineyard(sky = {}, { start = 0, from = -8, to = 40, mood = 'land', ...options } = {}) { ground({ place: 'vineland', ...sky }, start, options); setMood(mood); const vines = []; for (let x = start + from; x < start + to; x += 5.6) vines.push(new Actor('wallvine', x, -3.4, { scale: 0.86 }), new Actor('wallvine', x + 2.8, -6, { scale: 0.8 })); return vines; }
+export function oliveGrove(sky = {}, { start = 0, mood = 'land', ...options } = {}) { ground({ place: 'upland', ...sky }, start, options); setMood(mood); return plant([-9, -3, 3.4, 9.6, 15.8, 22, 28.4, 34.6].map((x, index) => [start + x, index % 2 ? -5.4 : -3.6, 'tree:olive:' + (1 + index % 5), 1])); }
+export function pastureLand(sky = {}, { start = 0, sheep = 8, centre = start + 10, mood = 'land', kinds, ...options } = {}) { ground({ place: 'pasture', ...sky }, start, options); setMood(mood); plant([[start - 9, -5.4, 'olive'], [start + 20, -5.6, 'fig'], [start + 34, -5.4, 'olive']]); return sheep ? flocks(sheep, centre, -1.4, 9, { d: 2.4, ...(kinds ? { kinds } : {}) }) : null; }
+// 禾場：牛踹穀，一圈一圈走
+export function threshingFloor(centre, z = -1.8, { oxen = 2, walking = true } = {}) { const floor = new Actor('threshingfloor', centre, z, { scale: 0.96, shadow: false, y: 0.62 }), state = { floor, oxen: [], on: walking, turn: 0 }; for (let index = 0; index < oxen; index++) state.oxen.push(new Beast('ox', centre, z, { s: 0.8 })); onUpdate(dt => { if (state.on) state.turn += dt * 0.42; state.oxen.forEach((ox, index) => { const angle = state.turn + index * 0.42, x = centre + Math.cos(angle) * 3, depth = z + Math.sin(angle) * 0.9; ox.p.x = x; ox.p.z = depth; ox.to = null; ox.rest = Math.sin(angle) > 0; ox.a.anim = state.on; ox.a.flip = Math.sin(angle) > 0; }); if (state.on && R() < dt * 9) P().emit({ x: centre + (R() - 0.5) * 6, y: 1, z: z + (R() - 0.5), vy: 0.9 + R(), vx: 0.5, life: 1.6, size: 0.05, color: '#f0d080', bright: 0.95, solid: 0.8, g: 0.8 }); }); return state; }
+export { ground as openLand };
+// 豐收：東西一樣一樣擺出來
+export const spreadOut = (items, gap = 0.16) => items.map(([art, x, z, scale = 0.8], index) => { const item = new Actor(art, x, z, { scale, birth: 0.001, edge: '#ffe2a0' }); later(index * gap, () => { play('pop'); bg(item.birth(0.7)); }); return item; });
+export const inHands = (person, art, { dx = 0.34, dy = 0.7, scale = 0.6 } = {}) => carry(art, person, dx, dy, { scale, sink: 0 });
+export const onHead = (person, art, { scale = 0.6, dy = 1.78 } = {}) => carry(art, person, 0, dy, { scale, sink: 0 });
