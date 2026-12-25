@@ -61,7 +61,7 @@ export function tag(text, getPos) {
   const e = document.createElement('i'); e.textContent = text; $('tags').append(e); let half = 0;
   const o = { e, on: false, upd() {
     getPos(v); v.project(camera); const x = (v.x + 1) / 2 * view.w; let y = (1 - v.y) / 2 * view.h; const shown = o.on && v.z < 1;
-    if (shown) { if (tagFrame !== G.time) { tagFrame = G.time; tagBoxes = []; } half = half || e.offsetWidth / 2; for (let i = 0; i < tagBoxes.length; i++) { const box = tagBoxes[i]; if (Math.abs(x - box.x) < half + box.half + 4 && Math.abs(y - box.y) < TAG_H) { y = box.y - TAG_H; i = -1; } } tagBoxes.push({ x, y, half }); }
+    if (shown) { if (tagFrame !== G.time) { tagFrame = G.time; tagBoxes = []; } half = half || e.offsetWidth / 2; for (let i = 0; i < tagBoxes.length; i++) { const box = tagBoxes[i]; if (Math.abs(x - box.x) < half + box.half + 4 && Math.abs(y - box.y) < TAG_H) { y = box.y - TAG_H - 0.5; i = -1; } } tagBoxes.push({ x, y, half }); }
     e.style.transform = `translate(-50%,-100%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; e.classList.toggle('on', shown);
   }, remove() { e.remove(); } }; return o;
 }
